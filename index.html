@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>IELTS 19:30 晚间训练营</title>
+<style>
+  :root{
+    --bg:#f3f6fc; --card:#ffffff; --primary:#2f6bff; --primary-soft:#e8f0ff;
+    --accent:#ff8a3d; --green:#22a06b; --red:#e5484d; --text:#1b2333;
+    --muted:#68728a; --line:#e6ebf3; --radius:18px;
+    --safe-top:env(safe-area-inset-top, 0px);
+    --safe-bottom:env(safe-area-inset-bottom, 0px);
+  }
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+  html,body{height:100%}
+  body{
+    font-family:"Noto Sans SC","PingFang SC","Microsoft YaHei",system-ui,sans-serif;
+    background:var(--bg);color:var(--text);line-height:1.6;
+    padding:calc(16px + var(--safe-top)) 16px calc(24px + var(--safe-bottom));
+  }
+  .wrap{max-width:1080px;margin:0 auto}
+
+  header{background:linear-gradient(135deg,#2f6bff,#6a5cff);color:#fff;border-radius:var(--radius);padding:24px 22px}
+  header h1{font-size:clamp(20px,2.6vw,26px);letter-spacing:.5px}
+  header p{opacity:.92;margin-top:6px;font-size:14px}
+  .meta-row{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+  .meta-chip{background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.25);border-radius:12px;padding:8px 14px;font-size:14px}
+
+  .gate{margin-top:18px;background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:30px 22px;text-align:center}
+  .gate.locked{border-color:#ffe1d6}
+  .gate .clock{font-size:clamp(34px,5vw,44px);font-weight:700;color:var(--primary);font-variant-numeric:tabular-nums}
+  .gate .status{margin-top:10px;font-size:16px;color:var(--muted)}
+  .gate .big-tip{margin:14px auto 0;max-width:520px;font-size:14px;color:var(--muted)}
+  .btn{display:inline-flex;align-items:center;justify-content:center;margin-top:18px;min-height:48px;background:var(--primary);color:#fff;border:none;border-radius:14px;padding:14px 26px;font-size:16px;cursor:pointer}
+  .btn.ghost{background:var(--primary-soft);color:var(--primary)}
+
+  .classroom{margin-top:18px;display:none}
+  .classroom.open{display:block}
+
+  .board{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:18px}
+  .stat{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:16px}
+  .stat .num{font-size:24px;font-weight:700}
+  .stat .label{font-size:13px;color:var(--muted);margin-top:2px}
+
+  .timeline{margin-top:18px;background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:22px}
+  .timeline h2{font-size:17px;margin-bottom:8px}
+  .tl-item{display:flex;gap:16px;padding:16px 0;border-top:1px dashed var(--line)}
+  .tl-item:first-of-type{border-top:none}
+  .tl-time{flex:0 0 130px;font-weight:600;color:var(--primary);font-size:14px}
+  .tl-body{flex:1}
+  .tl-body .t{font-size:15px;font-weight:600}
+  .tl-body .d{font-size:13.5px;color:var(--muted);margin-top:3px}
+  .tl-item.active .tl-time{color:var(--accent)}
+
+  .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:18px}
+  .mod{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:18px}
+  .mod .icon{width:42px;height:42px;border-radius:14px;background:var(--primary-soft);display:flex;align-items:center;justify-content:center;font-size:20px}
+  .mod h3{font-size:16px;margin:12px 0 4px}
+  .mod p{font-size:13px;color:var(--muted)}
+  .tag{display:inline-block;margin-top:10px;font-size:12px;border-radius:9px;padding:4px 10px;background:var(--primary-soft);color:var(--primary)}
+
+  .checkin{margin-top:18px;background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:22px}
+  .checkin h2{font-size:17px;margin-bottom:12px}
+  .progress{height:12px;background:var(--bg);border-radius:10px;overflow:hidden}
+  .progress span{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--primary),var(--green));border-radius:10px;transition:width .4s}
+  .checkin .row{display:flex;justify-content:space-between;font-size:13px;color:var(--muted);margin-top:10px}
+  .check-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:14px}
+  .check-item{display:flex;align-items:center;gap:10px;background:var(--bg);border-radius:12px;padding:12px 14px;font-size:14px}
+  .check-item input{width:22px;height:22px;accent-color:var(--primary)}
+
+  footer{margin:26px 0;text-align:center;font-size:12px;color:var(--muted)}
+
+  @media(max-width:900px){
+    .board{grid-template-columns:repeat(2,1fr)}
+    .grid{grid-template-columns:repeat(2,1fr)}
+  }
+  @media(max-width:560px){
+    .grid{grid-template-columns:1fr}
+    .tl-time{flex:0 0 104px}
+  }
+  @media(orientation:landscape) and (max-height:600px){
+    header{padding:18px 20px}
+    .timeline{padding:18px}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <h1>IELTS 19:30 晚间训练营</h1>
+    <p>四级基础 → 雅思 7.0 · 6 个月陪练计划 · 每晚 19:30 准时开营</p>
+    <div class="meta-row">
+      <span class="meta-chip">学员：Annie</span>
+      <span class="meta-chip">目标：总分 7.0（小分 ≥ 6.0）</span>
+      <span class="meta-chip">当前阶段：基础夯实期</span>
+      <span class="meta-chip">周期：24 周</span>
+    </div>
+  </header>
+
+  <section class="gate locked" id="gate">
+    <div class="clock" id="clock">--:--:--</div>
+    <div class="status" id="gateStatus">训练营尚未开启</div>
+    <div class="big-tip" id="gateTip">每晚 19:30 自动解锁当日晚间课堂；白天可先预习词汇与长难句。</div>
+    <button class="btn ghost" id="demoBtn" onclick="enterDemo()">进入演示模式（手动解锁）</button>
+  </section>
+
+  <main class="classroom" id="classroom">
+
+    <div class="board">
+      <div class="stat"><div class="num" style="color:var(--green)" id="statCheckin">--%</div><div class="label">今日打卡进度</div></div>
+      <div class="stat"><div class="num">6.5</div><div class="label">听阅模考参考分</div></div>
+      <div class="stat"><div class="num" id="statDays">0</div><div class="label">连续打卡天数</div></div>
+      <div class="stat"><div class="num">36</div><div class="label">口语练习时长（h）</div></div>
+    </div>
+
+    <section class="timeline">
+      <h2>今晚课堂流程（19:30 – 21:30）</h2>
+      <div class="tl-item active">
+        <div class="tl-time">19:30–19:40</div>
+        <div class="tl-body"><div class="t">热身 · 词汇 + 长难句打卡</div><div class="d">滚动复习旧词 40 个，精读拆解 5 句阅读长难句，口头翻译。</div></div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-time">19:40–20:20</div>
+        <div class="tl-body"><div class="t">主项训练 · 听力 / 阅读专项</div><div class="d">按当前周次题型刷题，标记定位词与同义替换，错题归类。</div></div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-time">20:20–20:50</div>
+        <div class="tl-body"><div class="t">输出专项 · 写作 / 口语</div><div class="d">轮换小作文 / 大作文段落练习，或 Part1–Part3 口语录音对练。</div></div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-time">20:50–21:20</div>
+        <div class="tl-body"><div class="t">复盘答疑 · 错题解析与批改</div><div class="d">逐题订正听阅错题，按四项评分标准批改作文，反馈口语表达。</div></div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-time">21:20–21:30</div>
+        <div class="tl-body"><div class="t">当日小结 + 提交打卡</div><div class="d">生成当日学习报告，记录薄弱点，更新个人错题本。</div></div>
+      </div>
+    </section>
+
+    <section class="grid">
+      <div class="mod"><div class="icon">📚</div><h3>词汇 &amp; 语法库</h3><p>高频词、同义替换、从句与非谓语专项，自动归集生词本。</p><span class="tag">基础期开放</span></div>
+      <div class="mod"><div class="icon">🎧</div><h3>听力专区</h3><p>分 Section 精听、听写填空，标注连读弱读与信号词。</p><span class="tag">S1–S4</span></div>
+      <div class="mod"><div class="icon">📖</div><h3>阅读专区</h3><p>填空 / TFNG / Heading / 匹配分题型训练，高亮定位句。</p><span class="tag">False 与 NG 辨析</span></div>
+      <div class="mod"><div class="icon">✍️</div><h3>写作专区</h3><p>Task1 图表 + Task2 大作文，TA/CC/LR/GRA 四项批改。</p><span class="tag">每周 1 次精改</span></div>
+      <div class="mod"><div class="icon">🗣️</div><h3>口语模拟考场</h3><p>Part1/2/3 全流程模拟，录音转写，给 7 分地道表达优化。</p><span class="tag">支持语音陪练</span></div>
+      <div class="mod"><div class="icon">📊</div><h3>模考中心</h3><p>限时整套笔试模考，生成分数参考与薄弱点报告。</p><span class="tag">阶段三开放</span></div>
+      <div class="mod"><div class="icon">🗂️</div><h3>错题本</h3><p>自动归集听阅错题与写作高频错误，按错因分类复盘。</p><span class="tag">周复盘自动生成</span></div>
+      <div class="mod"><div class="icon">🗓️</div><h3>学习计划中心</h3><p>内置 24 周计划表，自动识别当前周次并推送当日任务。</p><span class="tag">可动态调整</span></div>
+      <div class="mod"><div class="icon">💬</div><h3>AI 陪练答疑</h3><p>长难句解析、作文修改、口语对练，随时提交练习文本。</p><span class="tag">晚间时段优先响应</span></div>
+    </section>
+
+    <section class="checkin">
+      <h2>今日打卡</h2>
+      <div class="check-list" id="checkList">
+        <label class="check-item"><input type="checkbox" data-k="vocab">词汇 + 长难句</label>
+        <label class="check-item"><input type="checkbox" data-k="listen">听力专项</label>
+        <label class="check-item"><input type="checkbox" data-k="read">阅读专项</label>
+        <label class="check-item"><input type="checkbox" data-k="output">写作 / 口语</label>
+        <label class="check-item"><input type="checkbox" data-k="review">复盘答疑</label>
+      </div>
+      <div class="progress" style="margin-top:14px"><span id="progressBar"></span></div>
+      <div class="row"><span>勾选完成项自动保存到本机</span><span id="progressText">0%</span></div>
+      <button class="btn" onclick="finishCheckin()">提交今日打卡</button>
+    </section>
+
+  </main>
+
+  <footer>IELTS 19:30 晚间训练营 · 示例数据仅供原型演示 · 真题训练请配合剑桥雅思 10–19</footer>
+</div>
+
+<script>
+  const OPEN_HOUR = 19, OPEN_MIN = 30;
+  const CLOSE_HOUR = 21, CLOSE_MIN = 30;
+  const CHECK_KEY = "ielts1930_check_" + new Date().toISOString().slice(0,10);
+  const DAYS_KEY = "ielts1930_days";
+
+  function pad(n){return String(n).padStart(2,'0');}
+
+  function gateState(){
+    const now = new Date();
+    const mins = now.getHours()*60 + now.getMinutes() + now.getSeconds()/60;
+    const open = OPEN_HOUR*60 + OPEN_MIN;
+    const close = CLOSE_HOUR*60 + CLOSE_MIN;
+    if(mins >= open && mins < close) return 'open';
+    return mins < open ? 'before' : 'after';
+  }
+
+  function countdownTo(){
+    const now = new Date();
+    const target = new Date(now);
+    target.setHours(OPEN_HOUR, OPEN_MIN, 0, 0);
+    if(now >= target) target.setDate(target.getDate()+1);
+    let diff = Math.floor((target - now)/1000);
+    const h = Math.floor(diff/3600), m = Math.floor((diff%3600)/60), s = diff%60;
+    return pad(h)+':'+pad(m)+':'+pad(s);
+  }
+
+  function render(){
+    const state = gateState();
+    const clock = document.getElementById('clock');
+    const status = document.getElementById('gateStatus');
+    const tip = document.getElementById('gateTip');
+    const gate = document.getElementById('gate');
+    const classroom = document.getElementById('classroom');
+
+    if(state === 'open'){
+      gate.classList.remove('locked');
+      clock.textContent = '已开营';
+      status.textContent = '今晚课堂已解锁，开始学习吧';
+      tip.textContent = '课堂开放至 21:30，请按时间轴完成今日任务。';
+      classroom.classList.add('open');
+      document.getElementById('demoBtn').style.display = 'none';
+    } else {
+      gate.classList.add('locked');
+      classroom.classList.remove('open');
+      document.getElementById('demoBtn').style.display = 'inline-flex';
+      if(state === 'before'){
+        clock.textContent = countdownTo();
+        status.textContent = '距离开营还有';
+        tip.textContent = '每晚 19:30 自动解锁；白天可先预习词汇与长难句。';
+      } else {
+        clock.textContent = '21:30 后';
+        status.textContent = '今晚课堂已关闭';
+        tip.textContent = '主时段已结束，可回看错题与笔记；明日 19:30 再见。';
+      }
+    }
+  }
+
+  function enterDemo(){
+    document.getElementById('gate').classList.remove('locked');
+    document.getElementById('classroom').classList.add('open');
+    document.getElementById('gateStatus').textContent = '演示模式：课堂已手动解锁';
+    document.getElementById('gateTip').textContent = '这是原型演示，定时门禁在真实使用时按 19:30 判断。';
+    document.getElementById('demoBtn').style.display = 'none';
+  }
+
+  function loadCheckin(){
+    let saved = {};
+    try{ saved = JSON.parse(localStorage.getItem(CHECK_KEY) || '{}'); }catch(e){}
+    document.querySelectorAll('#checkList input').forEach(cb=>{
+      cb.checked = !!saved[cb.dataset.k];
+      cb.addEventListener('change', saveCheckin);
+    });
+    updateProgress();
+  }
+  function saveCheckin(){
+    const data = {};
+    document.querySelectorAll('#checkList input').forEach(cb=>{ data[cb.dataset.k] = cb.checked; });
+    localStorage.setItem(CHECK_KEY, JSON.stringify(data));
+    updateProgress();
+  }
+  function updateProgress(){
+    const boxes = [...document.querySelectorAll('#checkList input')];
+    const done = boxes.filter(b=>b.checked).length;
+    const pct = Math.round(done/boxes.length*100);
+    document.getElementById('progressBar').style.width = pct+'%';
+    document.getElementById('progressText').textContent = pct+'%';
+    document.getElementById('statCheckin').textContent = pct+'%';
+  }
+  function finishCheckin(){
+    const boxes = [...document.querySelectorAll('#checkList input')];
+    const done = boxes.filter(b=>b.checked).length;
+    if(done < boxes.length){
+      if(!confirm('还有项目未勾选，确定提交今日打卡吗？')) return;
+    }
+    let days = parseInt(localStorage.getItem(DAYS_KEY) || '0', 10);
+    const last = localStorage.getItem(CHECK_KEY + '_done');
+    const today = new Date().toISOString().slice(0,10);
+    if(last !== today){ days += 1; localStorage.setItem(DAYS_KEY, String(days)); localStorage.setItem(CHECK_KEY+'_done', today); }
+    document.getElementById('statDays').textContent = days;
+    alert('今日打卡已提交，晚安 Annie，继续保持节奏！');
+  }
+
+  loadCheckin();
+  document.getElementById('statDays').textContent = localStorage.getItem(DAYS_KEY) || '0';
+  render();
+  setInterval(render, 1000);
+</script>
+</body>
+</html>
